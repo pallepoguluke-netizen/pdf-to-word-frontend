@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PDF to Word Converter</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 40px;
+            text-align: center;
+        }
+        .box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            margin: auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        input {
+            margin: 15px 0;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        #downloadLink {
+            display: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>PDF → Word Converter</h2>
+    <div class="box">
+        <input type="file" id="pdfFile" accept="application/pdf" />
+        <br />
+        <button onclick="uploadPDF()">Convert Now</button>
+
+        <p id="status"></p>
+
+        <a id="downloadLink" href="#" download>Download Word File</a>
+    </div>
+
+    <script>
+        async function uploadPDF() {
+            let fileInput = document.getElementById("pdfFile");
+            let status = document.getElementById("status");
+            let downloadLink = document.getElementById("downloadLink");
+
+            if (!fileInput.files.length) {
+                alert("Please select a PDF file");
+                return;
+            }
+
+            let file = fileInput.files[0];
+            let formData = new FormData();
+            formData.append("file", file);
+
+            status.innerText = "Converting... Please wait ⏳";
+
+            try {
+                let response = await fetch("https://pdf-to-word-backend-d0pf.onrender.com/convert", {
+                    method: "POST",
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    status.innerText = "Conversion Failed ❌";
+                    return;
+                }
+
+                let blob = await response.blob();
+                let url = window.URL.createObjectURL(blob);
+
+                downloadLink.href = url;
+                downloadLink.style.display = "block";
+                downloadLink.innerText = "Download Word File";
+
+                status.innerText = "Conversion successful ✔️";
+            } catch (e) {
+                status.innerText = "Error occurred ❌";
+            }
+        }
+    </script>
+</body>
+</html>
